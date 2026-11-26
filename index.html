@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoTrack — Pelacak Jejak Karbon & Kebiasaan Hijau Harian</title>
+  <meta name="description" content="Aplikasi web sederhana untuk menghitung jejak karbon harian, memantau kebiasaan hijau, dan menekan emisi karbon pribadi. GDGoC Universitas Gunadarma Week 2 — Tech for Good.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#ringkasan" class="brand" aria-label="EcoTrack Beranda">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </span>
+        <span class="brand-text">EcoTrack</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#catat">Catat Emisi</a>
+        <a href="#kebiasaan">Kebiasaan</a>
+        <a href="#riwayat">Riwayat</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="btn-load-demo" class="btn btn-ghost btn-sm" title="Isi data contoh 7 hari untuk demonstrasi">
+          Muat Data Demo
+        </button>
+        <a href="perancangan.html" class="btn btn-outline btn-sm">
+          Dokumen Perancangan
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <!-- Page Header & Daily Carbon Budget -->
+    <section id="ringkasan" class="overview-band" aria-labelledby="overview-heading">
+      <div class="overview-top">
+        <div>
+          <h1 id="overview-heading">Jejak Karbon Hari Ini</h1>
+          <p class="subtitle" id="today-date-label">Memuat tanggal...</p>
+        </div>
+        <div class="budget-control">
+          <label for="daily-target-input" class="budget-label">Target harian (kg CO<sub>2</sub>e)</label>
+          <div class="budget-input-group">
+            <input type="number" id="daily-target-input" min="1" max="50" step="0.5" value="6.0" aria-describedby="target-hint">
+            <button type="button" id="btn-save-target" class="btn btn-secondary btn-sm">Simpan</button>
+          </div>
+          <span id="target-hint" class="sr-only">Batas emisi karbon harian yang ingin dicapai dalam kilogram CO2 ekuivalen.</span>
+        </div>
+      </div>
+
+      <div class="budget-meter-panel">
+        <div class="budget-numbers">
+          <div class="metric-primary">
+            <span class="metric-value mono" id="today-net-value">0.00</span>
+            <span class="metric-unit">kg CO<sub>2</sub>e bersih</span>
+          </div>
+          <div class="metric-breakdown">
+            <div class="breakdown-item">
+              <span class="breakdown-label">Emisi tercatat</span>
+              <span class="breakdown-val mono" id="today-gross-value">0.00 kg</span>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-label">Penghematan kebiasaan</span>
+              <span class="breakdown-val mono text-good" id="today-saved-value">-0.00 kg</span>
+            </div>
+            <div class="breakdown-item">
+              <span class="breakdown-label">Status target</span>
+              <span class="status-pill" id="budget-status-pill">Aman</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" role="progressbar" id="budget-progressbar" aria-label="Persentase penggunaan batas karbon harian" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="budget-progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-caption">
+          <span id="budget-caption-text">Belum ada aktivitas tercatat hari ini.</span>
+          <span class="mono" id="budget-percent-label">0% dari 6.0 kg</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Asymmetric Grid -->
+    <div class="workspace-grid">
+      <!-- Left Column: Logger + Weekly Chart -->
+      <div class="primary-column">
+        <section id="catat" class="panel" aria-labelledby="logger-heading">
+          <div class="panel-header">
+            <h2 id="logger-heading">Catat Aktivitas Emisi</h2>
+            <p class="panel-desc">Pilih kategori dan aktivitas untuk menghitung perkiraan emisi karbon harian.</p>
+          </div>
+
+          <form id="activity-form" class="activity-form" novalidate>
+            <fieldset class="category-fieldset">
+              <legend class="field-label">Kategori Aktivitas</legend>
+              <div class="category-tabs" role="radiogroup" aria-label="Kategori aktivitas">
+                <label class="cat-option">
+                  <input type="radio" name="category" value="transport" checked>
+                  <span class="cat-chip">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+                      <circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
+                    </svg>
+                    Transportasi
+                  </span>
+                </label>
+                <label class="cat-option">
+                  <input type="radio" name="category" value="energy">
+                  <span class="cat-chip">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                    Energi
+                  </span>
+                </label>
+                <label class="cat-option">
+                  <input type="radio" name="category" value="food">
+                  <span class="cat-chip">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                    </svg>
+                    Pangan
+                  </span>
+                </label>
+                <label class="cat-option">
+                  <input type="radio" name="category" value="waste">
+                  <span class="cat-chip">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+                      <path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.89 1.8 1.8 0 0 0 0-1.77L16.5 9"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
+                      <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+                    </svg>
+                    Limbah
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-row">
+              <div class="field-group field-grow">
+                <label for="activity-preset" class="field-label">Jenis Aktivitas</label>
+                <select id="activity-preset" name="preset" required></select>
+              </div>
+
+              <div class="field-group field-qty">
+                <label for="activity-qty" class="field-label">
+                  Jumlah (<span id="qty-unit-label">km</span>)
+                </label>
+                <input type="number" id="activity-qty" name="quantity" min="0.1" max="1000" step="0.1" value="10" required>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="activity-note" class="field-label">Catatan singkat <span class="optional-tag">(opsional)</span></label>
+              <input type="text" id="activity-note" name="note" maxlength="80" placeholder="Misal: PP kampus Depok - rumah">
+            </div>
+
+            <div id="form-error" class="form-error" role="alert" hidden></div>
+
+            <div class="form-footer">
+              <div class="live-estimate">
+                <span class="estimate-label">Estimasi emisi</span>
+                <span class="estimate-value mono" id="live-estimate-value">0.72 kg CO<sub>2</sub>e</span>
+                <span class="estimate-formula mono" id="live-formula-text">10 km × 0.072</span>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"/><path d="M12 5v14"/>
+                </svg>
+                Tambah Aktivitas
+              </button>
+            </div>
+          </form>
+
+          <details class="methodology-details">
+            <summary>Bagaimana emisi karbon ini dihitung?</summary>
+            <div class="methodology-body">
+              <p>
+                EcoTrack memakai rumus standar inventarisasi emisi:
+                <code class="formula-code">Emisi (kg CO2e) = Jumlah Aktivitas × Faktor Emisi</code>.
+              </p>
+              <p>
+                Faktor emisi diadaptasi dari referensi terbuka (DEFRA UK GHG Conversion Factors, estimasi grid listrik Jawa-Bali Kementerian ESDM ~0.78 kg CO<sub>2</sub>e/kWh, serta Our World in Data untuk pangan). Angka bersifat edukatif untuk membantu pengguna memahami pola konsumsi harian.
+              </p>
+            </div>
+          </details>
+        </section>
+
+        <!-- Weekly Trend Chart -->
+        <section class="panel" aria-labelledby="chart-heading">
+          <div class="panel-header panel-header-inline">
+            <div>
+              <h2 id="chart-heading">Tren Emisi 7 Hari Terakhir</h2>
+              <p class="panel-desc">Perbandingan emisi bersih harian terhadap target batas karbon.</p>
+            </div>
+            <div class="chart-summary mono" id="weekly-avg-label">Rata-rata: 0.00 kg/hari</div>
+          </div>
+
+          <div class="chart-container" id="weekly-chart-container" aria-live="polite">
+            <!-- Rendered dynamically by app.js as accessible SVG -->
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-ok"></span>Di bawah target</span>
+            <span class="legend-item"><span class="legend-swatch swatch-over"></span>Melebihi target</span>
+            <span class="legend-item"><span class="legend-line"></span>Batas target harian</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Eco Habits + Dynamic Recommendation -->
+      <aside class="secondary-column">
+        <section id="kebiasaan" class="panel" aria-labelledby="habits-heading">
+          <div class="panel-header panel-header-inline">
+            <div>
+              <h2 id="habits-heading">Kebiasaan Hijau Hari Ini</h2>
+              <p class="panel-desc">Centang aksi ramah lingkungan yang sudah dilakukan hari ini.</p>
+            </div>
+            <span class="habit-counter mono" id="habit-counter">0 / 6</span>
+          </div>
+
+          <ul class="habit-list" id="habit-list">
+            <!-- Rendered by app.js -->
+          </ul>
+
+          <div class="habit-impact-footer">
+            <span>Total penghematan hari ini</span>
+            <strong class="mono text-good" id="habit-total-saved">0.00 kg CO<sub>2</sub>e</strong>
+          </div>
+        </section>
+
+        <section class="panel recommendation-panel" aria-labelledby="tips-heading">
+          <div class="panel-header">
+            <h2 id="tips-heading">Rekomendasi Aksi</h2>
+            <p class="panel-desc">Saran otomatis berdasarkan kategori penyumbang emisi terbesar hari ini.</p>
+          </div>
+
+          <div id="recommendation-box" class="recommendation-box">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+
+          <div class="category-share" id="category-share-list" aria-label="Proporsi emisi per kategori hari ini">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Activity History Table / List -->
+    <section id="riwayat" class="panel history-panel" aria-labelledby="history-heading">
+      <div class="history-header">
+        <div>
+          <h2 id="history-heading">Riwayat Aktivitas Hari Ini</h2>
+          <p class="panel-desc">Filter berdasarkan kategori atau ekspor data untuk laporan pribadi.</p>
+        </div>
+        <div class="history-controls">
+          <div class="filter-group" role="group" aria-label="Filter kategori riwayat">
+            <button type="button" class="filter-btn is-active" data-filter="all">Semua</button>
+            <button type="button" class="filter-btn" data-filter="transport">Transportasi</button>
+            <button type="button" class="filter-btn" data-filter="energy">Energi</button>
+            <button type="button" class="filter-btn" data-filter="food">Pangan</button>
+            <button type="button" class="filter-btn" data-filter="waste">Limbah</button>
+          </div>
+          <div class="history-utility-btns">
+            <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm">Ekspor CSV</button>
+            <button type="button" id="btn-clear-today" class="btn btn-ghost-danger btn-sm">Hapus Hari Ini</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="history-list-wrapper">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>EcoTrack</strong> — Submission Week 2 GDGoC Universitas Gunadarma · Tema <em>Tech for Good (Solve Social &amp; Green Issues)</em>.
+      </p>
+      <p class="footer-note">
+        Data tersimpan lokal di browser Anda (<code>localStorage</code>). Tidak memerlukan backend atau akun.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast notification region -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

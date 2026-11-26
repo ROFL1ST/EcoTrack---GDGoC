@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perancangan EcoTrack — Submission Week 2 GDGoC Universitas Gunadarma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #edf2ef;
+      --bg-surface: #ffffff;
+      --bg-subtle: #e2eae5;
+      --ink-primary: #132018;
+      --ink-secondary: #3f5246;
+      --ink-muted: #55695d;
+      --accent-primary: #166534;
+      --accent-soft: #dcfce7;
+      --border-default: #cfd9d2;
+      --border-strong: #aebdb3;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--ink-primary);
+      background: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(237, 242, 239, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .topbar-inner {
+      width: min(960px, 100% - 2rem);
+      margin-inline: auto;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .topbar-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .doc-shell {
+      width: min(960px, 100% - 2rem);
+      margin: 2rem auto 3.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 14px;
+      padding: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    .doc-header {
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border-default);
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+
+    .doc-lead {
+      margin: 0.75rem 0 1.25rem;
+      color: var(--ink-secondary);
+      max-width: 68ch;
+      font-size: 1rem;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.75rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+    }
+
+    .meta-item span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .meta-item strong {
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+    }
+
+    section {
+      margin-top: 2.25rem;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.25rem;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    h3 {
+      margin: 1.25rem 0 0.45rem;
+      font-size: 1rem;
+      color: var(--ink-primary);
+    }
+
+    p {
+      margin: 0 0 0.75rem;
+      color: var(--ink-secondary);
+      max-width: 74ch;
+    }
+
+    ul, ol {
+      margin: 0 0 1rem;
+      padding-left: 1.25rem;
+      color: var(--ink-secondary);
+    }
+
+    li {
+      margin-bottom: 0.35rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .info-box {
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      background: var(--bg-canvas);
+    }
+
+    .info-box h3 {
+      margin-top: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      background: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--ink-primary);
+    }
+
+    pre {
+      margin: 0.75rem 0 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background: #16221b;
+      color: #edf3ef;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .diagram-frame {
+      margin: 1rem 0;
+      padding: 1.25rem;
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      background: var(--bg-canvas);
+      overflow-x: auto;
+    }
+
+    .wireframe-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .wf-block {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 0.75rem;
+      background: var(--bg-surface);
+    }
+
+    .wf-full {
+      grid-column: 1 / -1;
+    }
+
+    .wf-title {
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .formula-banner {
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #a7d5b8;
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      margin: 0.75rem 0 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .wireframe-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .topbar { display: none; }
+      .doc-shell {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        padding: 0;
+      }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="topbar-title">Dokumen Perancangan — EcoTrack (Week 2)</span>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-outline" onclick="window.print()">Cetak / Simpan PDF</button>
+        <a href="index.html" class="btn btn-primary">Buka Aplikasi EcoTrack</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="doc-shell">
+    <div class="doc-header">
+      <h1>Perancangan Web App EcoTrack</h1>
+      <p class="doc-lead">
+        Pelacak Jejak Karbon &amp; Kebiasaan Hijau Harian — solusi web sederhana bertema <strong>Tech for Good (Solve Social &amp; Green Issues)</strong> yang dirancang agar mudah digunakan, transparan dalam perhitungan, serta siap dipresentasikan.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span>Program</span>
+          <strong>GDGoC Universitas Gunadarma</strong>
+        </div>
+        <div class="meta-item">
+          <span>Submission</span>
+          <strong>Weekly 2 — Simple Web App</strong>
+        </div>
+        <div class="meta-item">
+          <span>Tema</span>
+          <strong>Tech for Good (Green Issues)</strong>
+        </div>
+        <div class="meta-item">
+          <span>Tech Stack</span>
+          <strong>Vanilla HTML5, CSS3, JavaScript</strong>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. Latar Belakang &amp; Tujuan</h2>
+      <p>
+        Aktivitas harian mahasiswa seperti perjalanan menggunakan sepeda motor, pemakaian AC kamar, pilihan konsumsi makanan, hingga penggunaan plastik sekali pakai menyumbang emisi gas rumah kaca secara kumulatif. Masalahnya, emisi karbon tidak terlihat secara kasatmata sehingga sulit dievaluasi tanpa alat bantu yang ringkas.
+      </p>
+      <div class="two-col">
+        <div class="info-box">
+          <h3>Masalah yang Diselesaikan</h3>
+          <ul>
+            <li>Pengguna sulit memperkirakan angka emisi dari aktivitas sehari-hari.</li>
+            <li>Kalkulator karbon umumnya menanyakan data tahunan yang terlalu rumit.</li>
+            <li>Belum ada umpan balik langsung mengenai aksi kecil apa yang paling berdampak hari ini.</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h3>Tujuan EcoTrack</h3>
+          <ul>
+            <li>Menghadirkan pencatatan emisi harian cepat dengan kalkulasi transparan.</li>
+            <li>Mendorong perubahan perilaku lewat checklist kebiasaan hijau dan target harian.</li>
+            <li>Menyajikan tren 7 hari dan saran otomatis berbasis data hari itu.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Target Pengguna &amp; Ruang Lingkup Fitur (MVP)</h2>
+      <p>
+        Aplikasi dirancang khusus untuk <strong>mahasiswa dan pekerja muda di Indonesia</strong> yang ingin mulai memantau gaya hidup rendah karbon tanpa hambatan registrasi akun.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Fitur Utama</th>
+            <th>Deskripsi Singkat</th>
+            <th>Nilai bagi Pengguna</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Budget &amp; Status Harian</strong></td>
+            <td>Progress bar target harian, emisi tercatat, penghematan kebiasaan, dan emisi bersih.</td>
+            <td>Langsung tahu apakah hari ini masih di bawah batas target.</td>
+          </tr>
+          <tr>
+            <td><strong>Pencatat Aktivitas Emisi</strong></td>
+            <td>4 kategori (Transportasi, Energi, Pangan, Limbah) dengan pratinjau rumus real-time.</td>
+            <td>Mencatat aktivitas kurang dari 10 detik dan paham asal angkanya.</td>
+          </tr>
+          <tr>
+            <td><strong>Checklist Kebiasaan Hijau</strong></td>
+            <td>6 kebiasaan ramah lingkungan yang otomatis mengurangi emisi bersih harian.</td>
+            <td>Memberi insentif positif dan rasa pencapaian harian.</td>
+          </tr>
+          <tr>
+            <td><strong>Grafik Tren 7 Hari (SVG)</strong></td>
+            <td>Diagram batang 7 hari terakhir dengan garis putus-putus batas target.</td>
+            <td>Melihat konsistensi penurunan emisi sepanjang minggu.</td>
+          </tr>
+          <tr>
+            <td><strong>Rekomendasi Otomatis</strong></td>
+            <td>Analisis kategori penyumbang emisi terbesar dan saran pengurangan konkret.</td>
+            <td>Pengguna tahu langkah perbaikan paling efektif esok hari.</td>
+          </tr>
+          <tr>
+            <td><strong>Riwayat, Filter &amp; Ekspor CSV</strong></td>
+            <td>Tabel aktivitas hari ini, filter kategori, tombol data demo, dan unduh CSV.</td>
+            <td>Transparan, mudah diaudit, dan siap untuk demo presentasi.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. Alur Pengguna (User Flow)</h2>
+      <div class="diagram-frame">
+        <svg viewBox="0 0 860 150" width="100%" height="auto" role="img" aria-label="Diagram alur pengguna EcoTrack">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#46574d" />
+            </marker>
+          </defs>
+          <!-- Nodes -->
+          <rect x="10" y="45" width="130" height="58" rx="8" fill="#ffffff" stroke="#1b6b3e" stroke-width="1.8" />
+          <text x="75" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#16221b">1. Buka App</text>
+          <text x="75" y="88" text-anchor="middle" font-size="10.5" fill="#46574d">Muat localStorage</text>
+
+          <line x1="140" y1="74" x2="178" y2="74" stroke="#46574d" stroke-width="1.5" marker-end="url(#arrow)" />
+
+          <rect x="182" y="45" width="150" height="58" rx="8" fill="#ffffff" stroke="#b9c3b8" stroke-width="1.5" />
+          <text x="257" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#16221b">2. Input Aktivitas</text>
+          <text x="257" y="88" text-anchor="middle" font-size="10.5" fill="#46574d">Atau centang kebiasaan</text>
+
+          <line x1="332" y1="74" x2="370" y2="74" stroke="#46574d" stroke-width="1.5" marker-end="url(#arrow)" />
+
+          <rect x="374" y="45" width="152" height="58" rx="8" fill="#dff0e5" stroke="#1b6b3e" stroke-width="1.8" />
+          <text x="450" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#16221b">3. Hitung Emisi</text>
+          <text x="450" y="88" text-anchor="middle" font-size="10.5" fill="#1b6b3e">Qty × Faktor Emisi</text>
+
+          <line x1="526" y1="74" x2="564" y2="74" stroke="#46574d" stroke-width="1.5" marker-end="url(#arrow)" />
+
+          <rect x="568" y="45" width="136" height="58" rx="8" fill="#ffffff" stroke="#b9c3b8" stroke-width="1.5" />
+          <text x="636" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#16221b">4. Visualisasi</text>
+          <text x="636" y="88" text-anchor="middle" font-size="10.5" fill="#46574d">Meter, Grafik, Tips</text>
+
+          <line x1="704" y1="74" x2="742" y2="74" stroke="#46574d" stroke-width="1.5" marker-end="url(#arrow)" />
+
+          <rect x="746" y="45" width="104" height="58" rx="8" fill="#ffffff" stroke="#b9c3b8" stroke-width="1.5" />
+          <text x="798" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#16221b">5. Evaluasi</text>
+          <text x="798" y="88" text-anchor="middle" font-size="10.5" fill="#46574d">Filter / CSV</text>
+        </svg>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Wireframe &amp; Struktur Layout</h2>
+      <p>
+        Tata letak memakai grid asimetris 2 kolom di desktop (<code>1.45fr : 1fr</code>) agar form pencatatan dan grafik memiliki ruang utama, sementara kebiasaan hijau dan rekomendasi tetap terlihat di sampingnya.
+      </p>
+      <div class="diagram-frame">
+        <div class="wireframe-grid">
+          <div class="wf-block wf-full">
+            <div class="wf-title">Header Navigasi Sticky</div>
+            Brand EcoTrack · Anchor Nav (Ringkasan, Catat, Kebiasaan, Riwayat) · Tombol Muat Data Demo &amp; Dokumen Perancangan
+          </div>
+          <div class="wf-block wf-full">
+            <div class="wf-title">Overview Band — Target &amp; Progress Meter Harian</div>
+            Angka Emisi Bersih (kg CO2e) · Emisi Tercatat · Penghematan Kebiasaan · Status Pill · Progress Bar Target Harian
+          </div>
+          <div class="wf-block">
+            <div class="wf-title">Kolom Kiri — Form Catat Aktivitas</div>
+            Tab 4 Kategori · Dropdown Jenis Aktivitas · Input Jumlah · Catatan · Live Formula Preview · Tombol Tambah
+          </div>
+          <div class="wf-block">
+            <div class="wf-title">Kolom Kanan — Kebiasaan Hijau</div>
+            6 Checkbox Aksi Harian · Estimasi Penghematan (-kg) · Total Penghematan Hari Ini
+          </div>
+          <div class="wf-block">
+            <div class="wf-title">Kolom Kiri — Grafik Tren 7 Hari (SVG)</div>
+            Batang Emisi Harian (Hijau = Aman, Merah = Melebihi) · Garis Target Putus-putus · Rata-rata Mingguan
+          </div>
+          <div class="wf-block">
+            <div class="wf-title">Kolom Kanan — Rekomendasi &amp; Proporsi</div>
+            Saran Otomatis Kategori Tertinggi · Bar Persentase Kontribusi 4 Kategori
+          </div>
+          <div class="wf-block wf-full">
+            <div class="wf-title">Riwayat Aktivitas Hari Ini</div>
+            Filter Kategori · Ekspor CSV · Hapus Hari Ini · Tabel Waktu, Kategori, Aktivitas, Jumlah, Emisi, Hapus Item
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Arsitektur Kode &amp; Rumus Perhitungan</h2>
+      <div class="formula-banner">
+        Emisi Aktivitas (kg CO2e) = Jumlah × Faktor Emisi<br>
+        Emisi Bersih Harian       = max(0, Total Emisi Tercatat − Total Penghematan Kebiasaan)
+      </div>
+      <div class="two-col">
+        <div class="info-box">
+          <h3>Mengapa Vanilla HTML, CSS &amp; JS?</h3>
+          <ul>
+            <li>Tidak memerlukan proses build/instalasi; cukup buka <code>index.html</code> di browser apa pun.</li>
+            <li>Pemisahan tanggung jawab jelas: struktur (<code>index.html</code>), tampilan (<code>styles.css</code>), dan logika (<code>app.js</code>).</li>
+            <li>Sangat mudah dijelaskan saat sesi presentasi teknis.</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h3>Modularitas di <code>app.js</code></h3>
+          <ul>
+            <li><strong>Catalog Layer:</strong> Daftar faktor emisi &amp; kebiasaan hijau.</li>
+            <li><strong>Storage Layer:</strong> Sinkronisasi JSON ke <code>localStorage</code>.</li>
+            <li><strong>Calculation Engine:</strong> Fungsi murni <code>computeDaySummary()</code>.</li>
+            <li><strong>UI &amp; SVG Renderer:</strong> Render DOM aman (XSS-escaped) &amp; grafik SVG dinamis.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Cuplikan Struktur Data (<code>localStorage</code>)</h3>
+<pre>{
+  "dailyTarget": 5.5,
+  "activities": [
+    {
+      "id": "act-1764169200000",
+      "dateKey": "2026-11-26",
+      "category": "transport",
+      "presetName": "Sepeda Motor (BBM)",
+      "quantity": 12,
+      "unit": "km",
+      "factor": 0.072,
+      "emissionKg": 0.864,
+      "note": "PP kampus Gunadarma"
+    }
+  ],
+  "habitsByDate": {
+    "2026-11-26": ["tumbler", "ac_saving", "no_plastic"]
+  }
+}</pre>
+    </section>
+
+    <section>
+      <h2>6. Alur Demo Presentasi (3 Menit)</h2>
+      <ol>
+        <li><strong>Konteks Masalah (30 dtk):</strong> Jelaskan tema <em>Tech for Good</em> dan pentingnya visibilitas jejak karbon personal harian.</li>
+        <li><strong>Bedah Perancangan (45 dtk):</strong> Tunjukkan User Flow, Wireframe, dan transparansi rumus pada halaman ini.</li>
+        <li><strong>Live Demo (90 dtk):</strong> Klik <strong>Buka Aplikasi EcoTrack</strong> → tekan <strong>Muat Data Demo</strong> untuk menampilkan grafik 7 hari → tambah 1 aktivitas baru dan centang 1 kebiasaan hijau untuk memperlihatkan pembaruan real-time → uji tombol <strong>Ekspor CSV</strong>.</li>
+        <li><strong>Penutup (15 dtk):</strong> Paparkan rencana pengembangan berikutnya (akun cloud, tantangan kampus, integrasi peta jarak otomatis).</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
