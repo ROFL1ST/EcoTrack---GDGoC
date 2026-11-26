@@ -494,7 +494,7 @@
           <g class="chart-bar">
             <title>${d.shortLabel} (${d.key}): ${d.net.toFixed(2)} kg CO2e</title>
             <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="4" fill="${fill}" />
-            <text x="${cx}" y="${Math.max(12, y - 6)}" text-anchor="middle" font-size="10" font-weight="600" fill="#132018" font-family="IBM Plex Mono, monospace">
+            <text x="${cx}" y="${Math.max(12, y - 6)}" text-anchor="middle" font-size="10" font-weight="600" fill="#132018" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-family="IBM Plex Mono, monospace">
               ${d.net > 0 ? d.net.toFixed(1) : ""}
             </text>
             <text x="${cx}" y="${height - 12}" text-anchor="middle" font-size="11" font-weight="${isToday ? "700" : "500"}" fill="${isToday ? "#166534" : "#3f5246"}" font-family="IBM Plex Sans, sans-serif">
@@ -858,5 +858,9 @@
      10. Inisialisasi Awal
      -------------------------------------------------------------------------- */
   populatePresetOptions("transport");
-  renderAll();
+  if (new URLSearchParams(window.location.search).get("demo") === "1" && state.activities.length === 0) {
+    loadDemoData();
+  } else {
+    renderAll();
+  }
 })();

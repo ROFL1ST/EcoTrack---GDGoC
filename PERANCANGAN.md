@@ -4,6 +4,7 @@
 **Tugas:** Weekly 2 — Membuat 1 Project Web Apps Sederhana beserta Perancangannya  
 **Tema Pilihan:** **Tech for Good** (*Solve Social & Green Issues*)  
 **Nama Aplikasi:** **EcoTrack** — Pelacak Jejak Karbon & Kebiasaan Hijau Harian  
+**Repositori GitHub:** <https://github.com/ROFL1ST/EcoTrack---GDGoC>
 
 ---
 

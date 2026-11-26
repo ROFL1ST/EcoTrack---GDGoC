@@ -1,7 +1,8 @@
 # EcoTrack — Pelacak Jejak Karbon & Kebiasaan Hijau Harian
 
 Submission **Weekly 2 — Google Developer Groups on Campus (GDGoC) Universitas Gunadarma**  
-Tema: **Tech for Good** (*Solve Social & Green Issues*)
+Tema: **Tech for Good** (*Solve Social & Green Issues*)  
+Repositori GitHub: <https://github.com/ROFL1ST/EcoTrack---GDGoC>
 
 ## Ringkasan Project
 **EcoTrack** adalah web app sederhana tanpa dependensi eksternal (Vanilla HTML5, CSS3, dan JavaScript) untuk membantu pengguna menghitung jejak karbon harian, memantau kebiasaan ramah lingkungan, melihat tren 7 hari terakhir, dan memperoleh rekomendasi pengurangan emisi yang terukur.
